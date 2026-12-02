@@ -6,11 +6,11 @@ Stand 2. Dezember 2026. **Lua-Test** bedeutet, dass der konkrete Repo-Code isoli
 
 | Mod | Änderung und Prüfung |
 |---|---|
-| SmallJump | Der Server wertet die Osiris-Integer-Rückgabe ausdrücklich aus. Der Client begrenzt den Höhenbonus bei 50 %. Isolierte Tests decken Spieler, NPC und Summon sowie ebene, bergauf und bergab liegende Ziele ab. Der tatsächliche Cast bleibt Ingame-Prüfpunkt. |
+| SmallJump | Der Server wertet die Osiris-Integer-Rückgabe ausdrücklich aus. Der Client begrenzt den Höhenbonus bei 50 %. Seit 1.0.0.5 werden die Einstellungen beim Laden und bei Änderungen für Hauptfiguren, Teilnehmer laufender Kämpfe, aktive Beschwörungen und geladene Figuren mit bereits vorhandenem Sprung angewendet. Unbeteiligte NPCs ohne Sprung erhalten ihn weiterhin erst bei Kampfeintritt. Der Repro mit dem Umschalten im laufenden Kampf besteht isoliert. Der tatsächliche Cast bleibt Ingame-Prüfpunkt. |
 | SmallChanges | Beschwörungsstufen 9–11 erhalten dieselben drei Zusatzstatus. Schwellen und Wechsel in beide Richtungen getestet. Der Hannag-Override bleibt ein eigener Ingame-Prüfpunkt. |
 | EquipmentSets | Erst nach Bestätigung des ausgerüsteten Items im Zielslot werden verdrängte Gegenstände bewegt und AP-Zähler, Cooldown und Erfolgsmeldung aktualisiert. Der Code lässt die Engine die Offhand beim Zweihandwechsel behandeln und verschiebt sie anschließend, falls sie verdrängt wurde. Tests mit abgelehntem Ausrüsten, anschließendem Erfolg und Zweihandwechsel bestanden. Verhalten der nativen Equip-Funktion bei AP-Mangel, gesperrtem Schild und im Mehrspieler weiterhin im Spiel prüfen. |
 | AutoLearnSkills und LearnALLSkillsOnSaveLoad | Eigene Timer-Namen, maximal 50 Einträge pro Batch und Abbruch der vorherigen Planung beim Neustart der jeweiligen Warteschlange. Alte gemeinsame Timer können auslaufen. Beim Laden wird die Warteschlange aus dem tatsächlichen Skillbesitz neu aufgebaut. Bei mehreren Büchern behält AutoLearn das erste zulässige Buch als Quelle für Anforderungen und Preis. Der Test mit 52 Skills und einem unzulässigen ersten Buch prüft beide Timer und die gezielte Preisänderung. |
-| AutoLearnSkills und SkillRefundEpip | Wrapper werden nur um eine vorhandene Funktion gelegt. Sie reagieren jeweils auf den Übergang von vorhandenem zu entferntem Skill und reichen die Rückgabewerte der ursprünglichen Funktion durch. Beide Ladereihenfolgen, Ablehnung, wiederholter Aufruf und fehlende aufrufbare Epip-Funktion isoliert geprüft. |
+| AutoLearnSkills und SkillRefundEpip | Wrapper werden nur um eine vorhandene Funktion gelegt. Sie reagieren jeweils auf den Übergang von vorhandenem zu entferntem Skill und reichen die Rückgabewerte der ursprünglichen Funktion durch. Beide Ladereihenfolgen, Ablehnung, wiederholter Aufruf und fehlende aufrufbare Epip-Funktion isoliert geprüft. Seit AutoLearnSkills 1.0.0.6 liest jeder Timer-Block die aktuelle Entlernliste erneut. Im Repro mit 52 Skills blieb der zwischen zwei Blöcken entlernte Skill entfernt. Der nächste berechtigte Skill wurde vergeben. |
 | Skill Collection | Eigener Lua-Namensraum `Skill_Collection_Serp`. Beide Namensräume koexistieren im Test mit dem Extender-Bootstrap. Die Modul-UUID und AutoLearns savegebundene Variable behalten ihre Identität. |
 | RandomTalentStatusEnemies | Die Override-Ziele zeigen auf das eigene Modul. Der optionale Osiris-Call verwendet die übergebene GUID. Zielpfade im neuen PAK und Call mit gültiger GUID geprüft. Den kompilierten Gift-Bag-Story-Stand im Spiel prüfen. |
 | PetPower | Der ins Leere zeigende Story-Override wurde entfernt. Der Modulbeschreibung entsprechend läuft PetPower mit deaktiviertem offiziellen Pet-Power-Gift-Bag. Der auskommentiert eingebundene SurfacePath-Versuch ist wieder parsbar und bleibt deaktiviert. |
@@ -24,8 +24,8 @@ Stand 2. Dezember 2026. **Lua-Test** bedeutet, dass der konkrete Repo-Code isoli
 |---|---|
 | 1.0.0.1 | [LearnALLSkillsOnSaveLoad](../LearnALLSkillsOnSaveLoad_Serp/changelog.txt), [SkillRefundEpip](../SkillRefundEpip_Serp/changelog.txt), [Skill Collection](../Skill_Collection_Serp/changelog.txt) |
 | 1.0.0.2 | [EquipmentSets](../EquipmentSets_Serp/changelog.txt) |
-| 1.0.0.4 | [SmallJump](../SmallJump_Serp/changelog.txt) |
-| 1.0.0.5 | [AutoLearnSkills](../AutoLearnSkills_Serp/changelog.txt), [RandomTalentStatusEnemies](../RandomTalentStatusEnemies_Serp/changelog.txt), [PetPower](../PetPower_Serp/changelog.txt) |
+| 1.0.0.5 | [SmallJump](../SmallJump_Serp/changelog.txt), [RandomTalentStatusEnemies](../RandomTalentStatusEnemies_Serp/changelog.txt), [PetPower](../PetPower_Serp/changelog.txt) |
+| 1.0.0.6 | [AutoLearnSkills](../AutoLearnSkills_Serp/changelog.txt) |
 | 1.0.0.8 | [SmallChanges](../SmallChanges_Serp/changelog.txt) |
 | 1.0.0.48 | [Sadha Expansion Redo](../Sadha_ExpansionRedo_changelog.txt) |
 

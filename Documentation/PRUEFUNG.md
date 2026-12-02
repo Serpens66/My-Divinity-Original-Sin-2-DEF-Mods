@@ -68,6 +68,10 @@ Die vertiefte Modprüfung umfasst zusätzlich Syntax und isolierte Lua-Aufrufe. 
 - **PAK.** Die zehn betroffenen Pakete wurden aus ihrem vorhandenen Inhalt und den gezielt geänderten Dateien neu gebaut. Nach erneutem Entpacken wurden die Pfade und SHA-256-Werte aller enthaltenen Dateien verglichen. Die Buildnummer jedes korrigierten Moduls wurde um eins erhöht und der jeweilige Changelog mitgepackt. Modul-UUIDs, PAK-Format, Anzahl der Archivteile, Priorität, Flags und die Kompression vorhandener Dateien wurden beibehalten. Bei Sadha wurde das ursprüngliche `AllowMemoryMapping`-Flag explizit über LSLib übernommen. [LSLib-Paketformat](https://github.com/Norbyte/lslib/blob/master/LSLib/LS/PackageFormat.cs)
 - **Spielprüfung.** Offen sind insbesondere die native Zweihand-/Offhand-Behandlung von EquipmentSets, der serverseitige SmallJump-Cast sowie die Story-Overrides in bestehenden Spielständen. Der Durchlauf verwendet die Repo-Pakete und die lokale DE-Installation als Lesequelle.
 
+### Nachprüfung für AutoLearnSkills und SmallJump
+
+Die isolierten Repros prüfen bei AutoLearnSkills 1.0.0.6 das Entlernen zwischen zwei Timer-Blöcken und bei SmallJump 1.0.0.5 Gruppenschalter während laufender Kämpfe. Für SmallJump sind auch eine geladene Beschwörung außerhalb des Kampfs, ein früherer Kampfteilnehmer mit noch vorhandenem Sprung und ein unbeteiligter NPC im Test enthalten. Beide PAKs wurden neu gebaut und nach dem Entpacken geprüft. Jeweils der Server-Bootstrap, die Modulversion und der Changelog wurden ersetzt. Dateiliste, Paketflags und Kompression der einzelnen PAK-Einträge stimmen mit dem bisherigen Paketformat überein. Ingame wurden die beiden Folgefixes noch nicht geprüft.
+
 ## Prüfen bei der nächsten Modänderung
 
 1. Relevanten Vanilla-Datensatz, Story-Goal oder Extender-Einstieg finden und die Referenz mit dem tatsächlich aktiven Profil abgleichen.

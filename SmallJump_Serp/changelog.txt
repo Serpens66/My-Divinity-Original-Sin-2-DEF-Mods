@@ -10,3 +10,5 @@
 1.0.0.4:
 - Respect separate jump settings for player characters, summons and NPCs.
 - Cap the extra range from downhill jumps at 50%.
+1.0.0.5:
+- Apply jump settings immediately to characters in ongoing combats, active summons and loaded characters that already have the skill.

@@ -14,3 +14,5 @@
 - Use the first eligible skillbook when a skill has several books.
 - Use a separate timer and learn at most 50 skills per batch.
 - Record an Epip unlearn only after the character loses the skill.
+1.0.0.6:
+- Recheck Epip's unlearn list before each batch so a queued skill stays unlearned.

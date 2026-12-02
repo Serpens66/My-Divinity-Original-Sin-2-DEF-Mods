@@ -146,10 +146,12 @@ local function LearnNextXSkills(charGUID)
     return
   end
 
+  local unlearned = Ext.Vars.GetModVariables(ModuleUUID).UnlearnedSkills or {}
+  local excludedSkills = unlearned[charGUID] or {}
   local last = math.min(first + skills_pertime.amount - 1,#queue)
   for i=first,last do
     local skill = queue[i]
-    if Osi.CharacterHasSkill(charGUID,skill)==0 then
+    if not table_contains_value(excludedSkills,skill) and Osi.CharacterHasSkill(charGUID,skill)==0 then
       Ext.Print("AutoLearnSkill_Serp: learn",skill,charGUID)
       Osi.CharacterAddSkill(charGUID,skill)
     end

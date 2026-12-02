@@ -4,6 +4,7 @@
 AddForPlayer = 1
 AddForNPC = 1
 AddForSummons = 1
+local jumpSkill = "Projectile_CatFlight_Serp"
 
 local function RegisterProtectedOsirisListener(event, arity, state, callback)
 	Ext.Osiris.RegisterListener(event, arity, state, function(...)
@@ -41,8 +42,10 @@ local function IsPlayerMainChar(charGUID)
   return table_contains_value(players,charGUID)
 end
 
-local function GiveRemoveJump(charGUID)
-  local isMainCharacter = IsPlayerMainChar(charGUID)
+local function GiveRemoveJump(charGUID,isMainCharacter)
+  if isMainCharacter==nil then
+    isMainCharacter = IsPlayerMainChar(charGUID)
+  end
   local isPlayerControlled = Osi.CharacterIsPlayer(charGUID)==1
   local add = true
   if isMainCharacter then
@@ -54,37 +57,63 @@ local function GiveRemoveJump(charGUID)
   end
   -- Ext.Print("SmallJump_Serp, GiveRemoveJump:",charGUID,add,AddForPlayer,AddForSummons,AddForNPC)
   if add then
-    if Osi.CharacterHasSkill(charGUID,"Projectile_CatFlight_Serp")==0 then
-      Osi.CharacterAddSkill(charGUID,"Projectile_CatFlight_Serp")
+    if Osi.CharacterHasSkill(charGUID,jumpSkill)==0 then
+      Osi.CharacterAddSkill(charGUID,jumpSkill)
     end
     -- for whatever reason we get the error: dse::esv::func::GetSkillBar(): Character 'Summons_Incarnate_0d0ae287-0282-4331-b39f-6ead62abe911' has no skill bar!
      -- but still it works, so obviously it has a skillbar.. so just keep it like this
     -- Ext.Print("SmallJump_Serp NRD_SkillBarFindSkill",charGUID,Osi.NRD_SkillBarFindSkill(charGUID,"Projectile_CatFlight_Serp"),NRD_SkillBarGetSkill(charGUID,0))
     if not isMainCharacter then -- dont add it to hotbar of player chars (so just summons)
-      if isPlayerControlled and Osi.NRD_SkillBarFindSkill(charGUID,"Projectile_CatFlight_Serp")==nil then -- sometimes it is not added to hotbar for summons
+      if isPlayerControlled and Osi.NRD_SkillBarFindSkill(charGUID,jumpSkill)==nil then -- sometimes it is not added to hotbar for summons
         for i=0,40 do
           if Osi.NRD_SkillBarGetSkill(charGUID,i)==nil and Osi.NRD_SkillBarGetItem(charGUID,i)==nil then
             -- Ext.Print("SmallJump_Serp, Add Jump to Hotbar Position",charGUID,i)
-            Osi.NRD_SkillBarSetSkill(charGUID,i,"Projectile_CatFlight_Serp")
+            Osi.NRD_SkillBarSetSkill(charGUID,i,jumpSkill)
             break
           end
         end
       end
     end
   else
-    if Osi.CharacterHasSkill(charGUID,"Projectile_CatFlight_Serp")==1 then
-      Osi.CharacterRemoveSkill(charGUID,"Projectile_CatFlight_Serp")
+    if Osi.CharacterHasSkill(charGUID,jumpSkill)==1 then
+      Osi.CharacterRemoveSkill(charGUID,jumpSkill)
     end
   end
   
   
 end
 
-RegisterProtectedOsirisListener("SavegameLoaded", 4, "after", function(major, minor, patch, build)
-  local players = GetAllPlayerChars()
-  for _,charGUID in ipairs(players) do
-    GiveRemoveJump(charGUID)
+local function RefreshJumpSkills()
+  local updated = {}
+  local function UpdateCharacter(charGUID,isMainCharacter)
+    if Osi.ObjectIsCharacter(charGUID)==1 then
+      local uuid = Osi.GetUUID(charGUID)
+      if uuid and not updated[uuid] then
+        updated[uuid] = true
+        GiveRemoveJump(charGUID,isMainCharacter)
+      end
+    end
   end
+
+  for _,charGUID in ipairs(GetAllPlayerChars()) do
+    UpdateCharacter(charGUID,true)
+  end
+  for _,entry in ipairs(Osi.DB_CombatCharacters:Get(nil,nil)) do
+    UpdateCharacter(entry[1],false)
+  end
+  -- Also refresh loaded summons and characters still carrying the skill from an earlier fight.
+  if Ext.Entity.GetCurrentLevel() then
+    for _,charGUID in ipairs(Ext.Entity.GetAllCharacterGuids()) do
+      if Osi.CharacterHasSkill(charGUID,jumpSkill)==1
+        or (Osi.CharacterIsPlayer(charGUID)==1 and Osi.ObjectIsOnStage(charGUID)==1 and Osi.CharacterIsDead(charGUID)==0) then
+        UpdateCharacter(charGUID,false)
+      end
+    end
+  end
+end
+
+RegisterProtectedOsirisListener("SavegameLoaded", 4, "after", function()
+  RefreshJumpSkills()
 end)
 
 RegisterProtectedOsirisListener("CharacterJoinedParty", 1, "after", function(charGUID)
@@ -124,22 +153,13 @@ Ext.Events.SessionLoaded:Subscribe(function (ev)
         Ext.Stats.Sync("Projectile_CatFlight_Serp",false)
       elseif e.ID=="AddForSummons" then
         AddForSummons = e.Value
-        local players = GetAllPlayerChars()
-        for _,charGUID in ipairs(players) do
-          GiveRemoveJump(charGUID)
-        end
+        RefreshJumpSkills()
       elseif e.ID=="AddForNPC" then
         AddForNPC = e.Value
-        local players = GetAllPlayerChars()
-        for _,charGUID in ipairs(players) do
-          GiveRemoveJump(charGUID)
-        end
+        RefreshJumpSkills()
       elseif e.ID=="AddForPlayer" then
         AddForPlayer = e.Value
-        local players = GetAllPlayerChars()
-        for _,charGUID in ipairs(players) do
-          GiveRemoveJump(charGUID)
-        end
+        RefreshJumpSkills()
       end
     end, {MatchArgs={ModuleUUID=ModuleUUID}})
 

@@ -7,7 +7,7 @@ Statische Momentaufnahme vom 2. Dezember 2026 aus den Quellmanifesten. Version i
 | [APFreeMovement_Serp](../APFreeMovement_Serp/Mods/APFreeMovement_Serp/meta.lsx) | `APFreeMovement_Serp` | `ed437bee-0601-4b5f-ac85-6996055cde21` | 268435459 | 60 | APFreeMovement_Serp |
 | [ArmorBasedSavingThrows_Serp](../ArmorBasedSavingThrows_Serp/Mods/ArmorBasedSavingThrows_Serp/meta.lsx) | `ArmorBasedSavingThrows_Serp` | `c1abc08d-bab5-47d2-aad1-ce9936149118` | 268435460 | 60 | ArmorBasedSavingThrows_Serp |
 | [ArmorPiercing_Serp](../ArmorPiercing_Serp/Mods/ArmorPiercing_Serp/meta.lsx) | `ArmorPiercing_Serp` | `c240155c-2e4e-44f5-824e-017918e13037` | 268435456 | 60 | ArmorPiercing_Serp |
-| [AutoLearnSkills_Serp](../AutoLearnSkills_Serp/Mods/AutoLearnSkill_Serp/meta.lsx) | `AutoLearnSkill_Serp` | `76aa0579-128f-4bed-beb3-04f57c83f589` | 268435461 | 60 | AutoLearnSkill_Serp |
+| [AutoLearnSkills_Serp](../AutoLearnSkills_Serp/Mods/AutoLearnSkill_Serp/meta.lsx) | `AutoLearnSkill_Serp` | `76aa0579-128f-4bed-beb3-04f57c83f589` | 268435462 | 60 | AutoLearnSkill_Serp |
 | [BalancedIndomitableForAll](../BalancedIndomitableForAll/Mods/BalancedIndomitableForAll/meta.lsx) | `BalancedIndomitableForAll` | `e11e183e-71af-4752-823e-0ddd37f34f28` | 268435459 | 60 | BalancedIndomitableForAll_Serp |
 | [BuffAnySummon_Serp](../BuffAnySummon_Serp/Mods/BuffAnySummon_Serp/meta.lsx) | `BuffAnySummon_Serp` | `53956668-1e09-4d91-a0b9-cefe603ae0c8` | 268435456 | 60 | BuffAnySummon_Serp |
 | [CrashModExtender](../CrashModExtender/Mods/CrashModExtender/meta.lsx) | `CrashModExtender` | `7ca5f772-c705-45bd-a242-365308e6454a` | 16777222 | 60 | TestCrash_Mod |
@@ -26,7 +26,7 @@ Statische Momentaufnahme vom 2. Dezember 2026 aus den Quellmanifesten. Version i
 | [Skilledup_Serp](../Skilledup_Serp/Mods/Skilledup_297782d5-35bb-14a8-c898-c11042a560ec/meta.lsx) | `Skilledup_297782d5-35bb-14a8-c898-c11042a560ec` | `297782d5-35bb-14a8-c898-c11042a560ec` | 268435456 | — | — |
 | [SkillRefundEpip_Serp](../SkillRefundEpip_Serp/Mods/SkillRefundEpip_Serp/meta.lsx) | `SkillRefundEpip_Serp` | `a7bd5132-ae49-484b-9f33-4c4dd67f3e35` | 268435457 | 60 | SkillRefundEpip_Serp |
 | [SmallChanges_Serp](../SmallChanges_Serp/Mods/SmallChanges_Serp/meta.lsx) | `SmallChanges_Serp` | `463fefc0-8d69-492e-b55a-d141c2eb9dd2` | 268435464 | 60 | SmallChanges_Serp |
-| [SmallJump_Serp](../SmallJump_Serp/Mods/SmallJump_Serp/meta.lsx) | `SmallJump_Serp` | `2b4d3c7b-72ab-405a-9d6d-1e8a7e621ad1` | 268435460 | 60 | SmallJump_Serp |
+| [SmallJump_Serp](../SmallJump_Serp/Mods/SmallJump_Serp/meta.lsx) | `SmallJump_Serp` | `2b4d3c7b-72ab-405a-9d6d-1e8a7e621ad1` | 268435461 | 60 | SmallJump_Serp |
 | [SmokeNoSightBlock_Serp](../SmokeNoSightBlock_Serp/Mods/SmokeNoSightBlock_Serp/meta.lsx) | `SmokeNoSightBlock_Serp` | `1bccac74-c6b2-411f-aaa5-5413c32f8939` | 268435456 | — | — |
 | [SuperchargeAnyone_Serp](../SuperchargeAnyone_Serp/Mods/SuperchargeAnyone_Serp/meta.lsx) | `SuperchargeAnyone_Serp` | `1289378b-4203-452b-9934-098ebc470dce` | 268435456 | 56 | SuperchargeAnyone_Serp |
 | [UnlockAllRecipes_Serp](../UnlockAllRecipes_Serp/Mods/UnlockAllRecipes_Serp/meta.lsx) | `UnlockAllRecipes_Serp` | `a14e5f1a-c767-4ad7-a0c0-b3de6f45d5f8` | 268435456 | 60 | UnlockAllRecipes_Serp |
