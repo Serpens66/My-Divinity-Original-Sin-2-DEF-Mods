@@ -12,6 +12,7 @@ Dieses Repository enthält Serps Mods für **Divinity: Original Sin 2 – Defini
 | Einen vorhandenen Mod ändern oder eine Lösung wiederverwenden | [Wartungsübersicht](Documentation/MOD-WARTUNG.md), [Modübersicht](Documentation/MODS.md) |
 | Einen konkreten Fehler nachstellen | [Befunde](Documentation/MOD-BEFUNDE.md) |
 | Ergebnisse einordnen oder einen Spieltest planen | [Prüfung und Abdeckung](Documentation/PRUEFUNG.md) |
+| Dateien auf bestehenden Nexus-Modseiten aktualisieren | [Nexus-Dateiupdates](Documentation/NEXUS.md) |
 
 ## Arbeitsweise
 
