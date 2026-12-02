@@ -1,0 +1,4 @@
+# Local Nexus Mods credentials
+*.dpapi
+.nexusmods-api-key
+.nexusmods-api-key.*

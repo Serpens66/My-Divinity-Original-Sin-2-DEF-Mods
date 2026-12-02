@@ -15,6 +15,8 @@ Ist die lokale PAK-Version bereits auf Nexus aktiv, dient die höchste ältere a
 
 Der Uploader verwendet standardmäßig die lokale LSLib-v1.20.3-Installation aus dem [Quellenverzeichnis](QUELLEN.md). Ein anderer Pfad ist mit `-DivinePath` möglich. Der vorhandene Windows-DPAPI-Schlüssel aus dem Stronghold-Workspace kann unter demselben Benutzerkonto verwendet werden. Mit `-ApiKeyPath` lässt sich eine andere DPAPI-Datei wählen. Ist kein Schlüssel hinterlegt, fragt die BAT den persönlichen Nexus-API-Key verdeckt für diesen Aufruf ab.
 
+Das Repository ist öffentlich. Eigene Schlüsseldateien außerhalb des Repositorys ablegen und `-ApiKeyPath` nur den Pfad zur verschlüsselten Datei übergeben. Git ignoriert `*.dpapi` und lokale Dateien mit dem Namen `.nexusmods-api-key` oder diesem Namenspräfix mit Dateiendung.
+
 Bei einer Seite mit genau einer aktiven Hauptdatei ermittelt die BAT die Dateikette über die API. Bei mehreren Varianten kann die Zuordnung `FileNames` oder die interne v3-`FileId` enthalten. Die Vorschau zeigt aktive Namen und IDs, wenn die Auswahl mehrdeutig ist. Die beiden Varianten von More Surface Effects haben eigene Einträge.
 
 Der Ablauf nutzt die v3-Upload-API für Dateien auf vorhandenen Modseiten. [Offizielle Nexus-Upload-Action](https://github.com/Nexus-Mods/upload-action)
