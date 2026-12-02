@@ -23,6 +23,24 @@ function ConvertTo-NexusVersion {
     return [version]::new([int]$parts[0], [int]$parts[1], [int]$parts[2], [int]$parts[3])
 }
 
+function Read-NexusChangelog {
+    param([string]$Path, [version]$PakVersion)
+    $sections = @{}
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $sections }
+    $text = [string](Get-Content -LiteralPath $Path -Raw -Encoding UTF8)
+    $headers = [regex]::Matches($text, '(?m)^[ \t]*(v?\d+(?:\.\d+){1,3}):?[ \t]*\r?$')
+    for ($i = 0; $i -lt $headers.Count; $i++) {
+        $header = $headers[$i]
+        $version = ConvertTo-NexusVersion $header.Groups[1].Value
+        if ($version -gt $PakVersion) { continue }
+        if ($sections.ContainsKey($version)) { throw "Mehrere Changelog-Abschnitte fuer $version in '$Path'." }
+        $start = $header.Index + $header.Length
+        $end = if ($i + 1 -lt $headers.Count) { $headers[$i + 1].Index } else { $text.Length }
+        $sections[$version] = $text.Substring($start, $end - $start).Trim()
+    }
+    return $sections
+}
+
 function Read-NexusRelease {
     param($Target)
     $pak = Get-Item -LiteralPath (Join-Path $root ($Target.Pak + '.pak'))
@@ -58,6 +76,7 @@ function Read-NexusRelease {
         Pak = $pak.FullName
         Hash = $hash
         Version = $version
+        Changelog = Read-NexusChangelog (Join-Path $root "$($Target.Pak)\changelog.txt") $version
     }
 }
 
@@ -140,22 +159,92 @@ function Get-NexusPlan {
     $match = $matches[0]
     $remote = ConvertTo-NexusVersion ([string]$match.Current.version)
     $newer = $Release.Version -gt $remote
-    if ($newer) {
+    $changelogAfter = $null
+    if ($newer) { $changelogAfter = $remote }
+    if ($Release.Version -ge $remote) {
         foreach ($version in $match.Versions) {
             try { $existing = ConvertTo-NexusVersion ([string]$version.version) }
             catch { continue }
-            if ($existing -eq $Release.Version) {
+            if ($newer -and $existing -eq $Release.Version) {
                 throw "Version $($Release.Version) existiert fuer $($target.Pak) bereits im Archiv."
+            }
+            if (-not $newer -and $version.category -eq 'archived' -and $existing -lt $remote -and
+                ($null -eq $changelogAfter -or $existing -gt $changelogAfter)) {
+                $changelogAfter = $existing
             }
         }
     }
     return [pscustomobject]@{
         Release = $Release
+        ModId = $modId
         FileId = Get-NexusId $match.File.id
         FileName = [string]$match.File.name
         Current = $match.Current
+        RemoteVersion = $remote
+        ChangelogAfter = $changelogAfter
         Update = $newer
     }
+}
+
+function Test-NexusChangelogExists {
+    param([string]$ModId, [version]$Version)
+    for ($page = 1; ; $page++) {
+        $result = Invoke-NexusApi Get "/mods/$ModId/changelogs?page=$page&page_size=100"
+        if ($null -eq $result.meta.total_count -or [int]$result.meta.page -ne $page -or [int]$result.meta.page_size -lt 1) {
+            throw "Nexus lieferte keine gueltige Changelog-Liste fuer Mod $ModId."
+        }
+        foreach ($entry in $result.data) {
+            if (-not $entry.entries) { continue }
+            try { $existing = ConvertTo-NexusVersion ([string]$entry.version) }
+            catch { continue }
+            if ($existing -eq $Version) { return $true }
+        }
+        if ($page * [int]$result.meta.page_size -ge [int]$result.meta.total_count) { return $false }
+    }
+}
+
+function Get-NexusChangelogPlans {
+    param($Plans)
+    $candidates = foreach ($plan in $Plans) {
+        $release = $plan.Release
+        if ($release.Version -lt $plan.RemoteVersion) { continue }
+        foreach ($section in $release.Changelog.GetEnumerator()) {
+            if (-not $section.Value) { continue }
+            if ($section.Key -ne $release.Version -and ($null -eq $plan.ChangelogAfter -or $section.Key -le $plan.ChangelogAfter)) { continue }
+            $versionText = if ($section.Key -eq $plan.RemoteVersion) { [string]$plan.Current.version } else { $section.Key.ToString() }
+            [pscustomobject]@{
+                ModId = $plan.ModId
+                Name = $release.Target.Pak
+                Version = $section.Key
+                VersionText = $versionText
+                Text = $section.Value
+            }
+        }
+    }
+    $groups = $candidates | Group-Object -Property { "$($_.ModId)/$($_.Version)" }
+    foreach ($group in ($groups | Sort-Object -Property { $_.Group[0].Version })) {
+        $entry = $group.Group[0]
+        $texts = @($group.Group.Text | Select-Object -Unique)
+        if ($texts.Count -gt 1) { throw "Abweichende Changelogs fuer Nexus-Mod $($entry.ModId), Version $($entry.Version)." }
+        if ($entry.Text.Length -gt 65535) { throw "Changelog fuer $($entry.Name) $($entry.Version) ist zu lang." }
+        $entry | Add-Member -NotePropertyName Exists -NotePropertyValue (Test-NexusChangelogExists $entry.ModId $entry.Version) -PassThru
+    }
+}
+
+function Publish-NexusChangelog {
+    param($Plan)
+    if (Test-NexusChangelogExists $Plan.ModId $Plan.Version) {
+        Write-Host "Changelog fuer $($Plan.Name) $($Plan.Version) ist bereits auf Nexus vorhanden."
+        return
+    }
+    $result = Invoke-NexusApi Post "/mods/$($Plan.ModId)/changelogs" @{
+        version = $Plan.VersionText
+        changelog = $Plan.Text
+    }
+    if ([string]$result.data.version -cne $Plan.VersionText -or -not $result.data.changelog) {
+        throw "Nexus hat den Changelog fuer $($Plan.Name) $($Plan.Version) nicht bestaetigt."
+    }
+    Write-Host "Changelog fuer $($Plan.Name) $($Plan.Version) veroeffentlicht."
 }
 
 function Send-NexusStorage {
@@ -268,7 +357,8 @@ try {
     [void][IO.Directory]::CreateDirectory($scratch)
     $releases = @($targets | ForEach-Object { Read-NexusRelease $_ })
     if ($LocalOnly) {
-        $releases | Select-Object @{n='Mod';e={$_.Target.Pak}}, Version, @{n='Nexus-Seite';e={$_.Target.Page}} | Format-Table -AutoSize
+        $releases | Select-Object @{n='Mod';e={$_.Target.Pak}}, Version, @{n='Nexus-Seite';e={$_.Target.Page}},
+            @{n='Changelog';e={if ($_.Changelog[$_.Version]) {'Vorhanden'} else {'Kein Abschnitt'}}} | Format-Table -AutoSize
         return
     }
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -285,9 +375,28 @@ try {
     foreach ($issue in $issues) { Write-Warning $issue }
     if ($issues.Count) { throw 'Ungeklaerte Ziele. Eine eindeutige Mod-Auswahl ist mit -Mod moeglich.' }
     $pending = @($plans | Where-Object Update)
-    if ($Preview -or -not $pending.Count) { return }
-    if ((Read-Host "Zum Upload und Archivieren der Vorversionen fuer $($pending.Count) Dateien UPDATE eingeben") -cne 'UPDATE') { return }
+    foreach ($plan in ($pending | Where-Object { -not $_.Release.Changelog[$_.Release.Version] })) {
+        Write-Warning "Kein lokaler Changelog-Abschnitt fuer $($plan.Release.Target.Pak) $($plan.Release.Version)."
+    }
+    $changelogPlans = @(Get-NexusChangelogPlans $plans)
+    foreach ($plan in $changelogPlans) {
+        if ($plan.Exists) {
+            Write-Host "Changelog fuer $($plan.Name) $($plan.Version) ist bereits auf Nexus vorhanden."
+        } else {
+            Write-Host "Changelog fuer $($plan.Name) $($plan.Version):"
+            Write-Host $plan.Text
+        }
+    }
+    $pendingChangelogs = @($changelogPlans | Where-Object { -not $_.Exists })
+    if ($Preview -or (-not $pending.Count -and -not $pendingChangelogs.Count)) { return }
+    if ((Read-Host "UPDATE bestaetigt $($pending.Count) Dateiupdates und $($pendingChangelogs.Count) Changelogs") -cne 'UPDATE') { return }
     foreach ($plan in $pending) { Publish-NexusPlan $plan }
+    foreach ($plan in $pendingChangelogs) {
+        try { Publish-NexusChangelog $plan }
+        catch {
+            throw "Changelog fuer $($plan.Name) $($plan.Version) konnte nicht bestaetigt werden. Erneut starten, um den Stand zu pruefen. $($_.Exception.Message)"
+        }
+    }
 } catch {
     Write-Host $_.Exception.Message -ForegroundColor Red
     exit 1

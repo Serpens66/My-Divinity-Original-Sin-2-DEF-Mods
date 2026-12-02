@@ -4,10 +4,14 @@
 
 | Aufruf | Verhalten |
 |---|---|
-| `Update-NexusMods.bat -LocalOnly` | Prüft die lokalen Pakete und zeigt die Seitenzuordnung. |
-| `Update-NexusMods.bat -Preview` | Liest aktive Dateiketten und vergleicht die Versionen. |
-| `Update-NexusMods.bat -Mod SmallJump_Serp` | Beschränkt die Vorschau und den anschließenden Upload auf diese Mod. |
-| `Update-NexusMods.bat` | Zeigt den Versionsvergleich. Nach Eingabe von `UPDATE` lädt die BAT neuere PAKs jeweils als ZIP hoch, ersetzt die aktive Dateiversion, archiviert die vorherige und prüft das Ergebnis. |
+| `Update-NexusMods.bat -LocalOnly` | Prüft die lokalen Pakete und zeigt die Seitenzuordnung sowie vorhandene Changelog-Abschnitte. |
+| `Update-NexusMods.bat -Preview` | Vergleicht die aktiven Dateiversionen und zeigt die Changelogs, die zur Veröffentlichung anstehen. |
+| `Update-NexusMods.bat -Mod SmallJump_Serp` | Beschränkt Vorschau und Veröffentlichungen auf diese Mod. |
+| `Update-NexusMods.bat` | Zeigt den Versionsvergleich und die geplanten Changelogs. Nach Eingabe von `UPDATE` lädt die BAT neuere PAKs jeweils als ZIP hoch, archiviert die Vorversion und veröffentlicht die geplanten Changelogs. |
+
+Die BAT liest aus `changelog.txt` im Mod-Ordner alle vorhandenen Abschnitte nach der aktiven Nexus-Dateiversion bis einschließlich der lokalen PAK-Version. Beim Update von `1.0.0.3` auf `1.0.0.5` veröffentlicht sie also die Abschnitte für `1.0.0.4` und `1.0.0.5` jeweils unter ihrer Versionsnummer. Fehlt der Abschnitt zur PAK-Version, meldet die Vorschau das beim geplanten Dateiupdate. Bereits vorhandene Nexus-Einträge werden übersprungen.
+
+Ist die lokale PAK-Version bereits auf Nexus aktiv, dient die höchste ältere archivierte Version derselben Dateikette als Untergrenze. So kann ein erneuter Lauf nach einem erfolgreichen Dateiupload fehlende Zwischenversionen ergänzen. Ohne eine ältere archivierte Version prüft die BAT in diesem Fall nur den Abschnitt zur aktiven Version.
 
 Der Uploader verwendet standardmäßig die lokale LSLib-v1.20.3-Installation aus dem [Quellenverzeichnis](QUELLEN.md). Ein anderer Pfad ist mit `-DivinePath` möglich. Der vorhandene Windows-DPAPI-Schlüssel aus dem Stronghold-Workspace kann unter demselben Benutzerkonto verwendet werden. Mit `-ApiKeyPath` lässt sich eine andere DPAPI-Datei wählen. Ist kein Schlüssel hinterlegt, fragt die BAT den persönlichen Nexus-API-Key verdeckt für diesen Aufruf ab.
 
