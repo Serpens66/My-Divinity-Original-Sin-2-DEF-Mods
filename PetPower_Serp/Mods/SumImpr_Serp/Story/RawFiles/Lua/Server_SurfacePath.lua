@@ -34,12 +34,11 @@ SharedFns.RegisterProtectedOsirisListener("CharacterStatusApplied", 3, "after", 
       if template then
         local templateid = template.Id
         if templateid then
-            if SharedFns.SlugsToSurface[templateid] then -- to make sure it is a slug
-              local x,y,z = table.unpack(char.WorldPos)
-              Osi.CreateSurfaceAtPosition(x,y,z,"SurfaceNone", 1.25, 1.0)
-              if SharedFns.InfusionToSurface[status] and not SlugSurfaceDisable then
-                ChangeFollowSurfaceType(charGUID,SharedFns.InfusionToSurface[status],true)
-              end
+          if SharedFns.SlugsToSurface[templateid] then -- to make sure it is a slug
+            local x,y,z = table.unpack(char.WorldPos)
+            Osi.CreateSurfaceAtPosition(x,y,z,"SurfaceNone", 1.25, 1.0)
+            if SharedFns.InfusionToSurface[status] and not SlugSurfaceDisable then
+              ChangeFollowSurfaceType(charGUID,SharedFns.InfusionToSurface[status],true)
             end
           end
         end

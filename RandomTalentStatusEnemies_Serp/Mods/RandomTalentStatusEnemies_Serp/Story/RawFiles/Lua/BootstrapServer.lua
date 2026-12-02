@@ -12,11 +12,11 @@ end)
 
 -- new Osiris function to provide talents
 -- idea was to call this in a charscript for every NPC in OnActivate(), but no clue how to add a charscript to every npc..
-SharedFns.OsirisAddTalent = function(charGuid)
-  Ext.Print("OsirisAddTalent",charGuid)
+SharedFns.OsirisAddTalent = function(charGUID)
+  Ext.Print("OsirisAddTalent",charGUID)
   if SharedFns.HowToAddRandomTalents == "Live" and not SharedFns.IsPlayerAlly(charGUID) then
     local char = Ext.Entity.GetCharacter(charGUID)
-    chosen = SharedFns.GetRandomTalents(charGUID,char,SharedFns.num_talents)
+    local chosen = SharedFns.GetRandomTalents(charGUID,char,SharedFns.num_talents)
     for i,Talent in ipairs(chosen) do
       SharedFns.AddTalent(charGUID,Talent,false,"NPCRandomTalent_"..tostring(i),char) -- only added once per NPC by using the Tag. that way no need to remove it on leave combat
     end

@@ -10,3 +10,7 @@
 1.0.0.4:
 - do not auto learn skills from the Gravewalker class mod (because they give negative stati)
 - add a AutoLearnSkill_Serp_Settings.json file in the folder "Documents\Larian Studios\Divinity Original Sin 2 Definitive Edition\Osiris Data" for users to customize which skills they want/forbid to autolearn based on SkillIDs and Mod Uuids.
+1.0.0.5:
+- Use the first eligible skillbook when a skill has several books.
+- Use a separate timer and learn at most 50 skills per batch.
+- Record an Epip unlearn only after the character loses the skill.

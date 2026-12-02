@@ -868,7 +868,7 @@ SharedFns.ChangeBeastMaster = function(_charGUID)
         Osi.RemoveStatus(charGUID,"MAX_SUMMONS_INC_SERP_3")
         Osi.RemoveStatus(charGUID,"MAX_SUMMONS_INC_SERP_4")
         Osi.RemoveStatus(charGUID,"MAX_SUMMONS_INC_SERP_5")
-      elseif summoninglevel>=9 and summoninglevel<11 then
+      elseif summoninglevel>=9 and summoninglevel<12 then
         Osi.ApplyStatus(charGUID,"MAX_SUMMONS_INC_SERP_1",-1,1)
         Osi.ApplyStatus(charGUID,"MAX_SUMMONS_INC_SERP_2",-1,1)
         Osi.ApplyStatus(charGUID,"MAX_SUMMONS_INC_SERP_3",-1,1)

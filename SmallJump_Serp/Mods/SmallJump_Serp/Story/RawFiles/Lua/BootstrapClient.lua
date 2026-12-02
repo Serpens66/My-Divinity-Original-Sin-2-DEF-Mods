@@ -14,7 +14,8 @@ local function LimitRange()
       -- IN_SIGHT = 1,
       -- UNKNOWN = 2, -- Purple "+"" signs. Unused?
   -- end
-  local maxheigt_extrarange = {height=4,rangepercent=0.5} -- when reaching this height, the max extra range is added (*1.5)
+  local maxHeight = 4
+  local maxExtraRange = 0.5
   function EclCustomSkillState:ValidateTarget(ev, skillState, targetHandle, targetPos, snapToGrid, fillInHeight)
     local skill = GetFormattedSkillID(skillState.SkillId)
     if skill == "Projectile_CatFlight_Serp" then
@@ -25,7 +26,8 @@ local function LimitRange()
         if distance > skillState.TargetRadius then
           local heightdiff = casterPos[2]-targetPos[2] -- diff of 4 is already quite big and results in vanilla in like 15 m extra range
           if heightdiff > 0 then -- caster higher than target position
-            if distance > skillState.TargetRadius * (1 + (maxheigt_extrarange.rangepercent * (heightdiff/maxheigt_extrarange.height))) then
+            local extraRange = maxExtraRange * math.min(heightdiff / maxHeight, 1)
+            if distance > skillState.TargetRadius * (1 + extraRange) then
               ev.PreventDefault = true
               -- ev.StopEvent = true
               return 3 -- TOO_FAR

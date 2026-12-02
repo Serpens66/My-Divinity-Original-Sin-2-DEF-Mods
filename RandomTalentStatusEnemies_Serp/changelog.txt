@@ -9,3 +9,6 @@
 1.0.0.4:
 - Improved Talent code to also be persistent for own summons (but since this mod does not add talents to your summons, it has no real effect)
 - removed Talent Jitterbug as random enemy Talent, because it does not check if the terrain is valid, so enemies can be teleported out of the map...
+1.0.0.5:
+- Load the Divine Talents story and projectile overrides from this mod's own files.
+- Pass the correct character GUID to the optional live talent hook.

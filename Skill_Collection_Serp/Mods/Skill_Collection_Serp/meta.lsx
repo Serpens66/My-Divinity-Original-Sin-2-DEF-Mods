@@ -23,7 +23,7 @@
                     <attribute id="Tags" value="" type="30" />
                     <attribute id="Type" value="Add-on" type="22" />
                     <attribute id="UUID" value="5191fd22-c4c2-483b-9d2a-607627d36642" type="22" />
-                    <attribute id="Version" value="268435456" type="4" />
+                    <attribute id="Version" value="268435457" type="4" />
                     <children>
                         <node id="PublishVersion">
                             <attribute id="Version" value="907814608" type="4" />

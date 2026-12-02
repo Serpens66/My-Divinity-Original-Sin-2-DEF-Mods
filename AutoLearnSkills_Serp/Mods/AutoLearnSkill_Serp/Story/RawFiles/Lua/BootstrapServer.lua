@@ -60,21 +60,23 @@ end
 
 -- support for the Unlearn Feature from Epip. Dont autolearn skill, which were unlearned (resetted on respec)
 local Unlearn = Mods and Mods.EpipEncounters and Mods.EpipEncounters.Epip and Mods.EpipEncounters.Epip.GetFeature("Features.UnlearnSkills")
-if Unlearn then
+if Unlearn and type(Unlearn.UnlearnSkill)=="function" then
   local old_UnlearnSkill = Unlearn.UnlearnSkill
+  local function RecordIfRemoved(charGUID, skill, hadSkill, ...)
+    if hadSkill and Osi.CharacterHasSkill(charGUID,skill)==0 then
+      local ModVars = Ext.Vars.GetModVariables(ModuleUUID)
+      local unlearned = ModVars.UnlearnedSkills or {}
+      unlearned[charGUID] = unlearned[charGUID] or {}
+      table.insert(unlearned[charGUID],skill)
+      ModVars.UnlearnedSkills = unlearned
+    end
+    return ...
+  end
+
   Unlearn.UnlearnSkill = function(char, skill,...)
     local charGUID = char and char.MyGuid
-    Ext.Print("AutoLearnSkill_Serp: UnlearnSkill",char,charGUID)
-    if charGUID and skill then
-      local ModVars = Ext.Vars.GetModVariables(ModuleUUID)
-      if ModVars.UnlearnedSkills[charGUID] then
-        table.insert(ModVars.UnlearnedSkills[charGUID],skill)
-        ModVars.UnlearnedSkills = ModVars.UnlearnedSkills
-      end
-    end
-    if old_UnlearnSkill and type(old_UnlearnSkill=="function") then
-      return old_UnlearnSkill(char, skill,...)
-    end
+    local hadSkill = charGUID and skill and Osi.CharacterHasSkill(charGUID,skill)==1
+    return RecordIfRemoved(charGUID,skill,hadSkill,old_UnlearnSkill(char,skill,...))
   end
 end
 
@@ -120,7 +122,7 @@ SkillbookTemplates = Mods and Mods.EpipEncounters and Mods.EpipEncounters.Epip a
 function GetSkillbooksForSkill(skill)
   local skillbooks = {} -- most of the time 1 but could be more than 1
   if SkillbookTemplates then -- requires Epip installed
-    local skillbook_templates = SkillbookTemplates and SkillbookTemplates.GetForSkill(skill) or nil
+    local skillbook_templates = SkillbookTemplates.GetForSkill(skill) or {}
     for _,template in ipairs(skillbook_templates) do
       local root = Ext.Template.GetTemplate(template)
       if root and root.Stats and not table_contains_value(skillbooks,root.Stats) then
@@ -133,36 +135,35 @@ end
 
 -- limit the amount of skill learned at a time, to not crash the game
 local skills_pertime = {amount=50,intervall=500}
+local learnTimer = "AutoLearnSkill_Serp_LearnNextXSkills"
 SkillsToLearn = {} -- will be filled below
 local currentindex = {}
 local function LearnNextXSkills(charGUID)
   charGUID = UnifycharGuid(charGUID)
-  -- Ext.Print("AutoLearnSkill_Serp: LearnNextXSkills called for ",charGUID,SkillsToLearn and SkillsToLearn[charGUID] and #SkillsToLearn[charGUID],currentindex and currentindex[charGUID])
-  if SkillsToLearn[charGUID] and #SkillsToLearn[charGUID]>0 then -- for whatever reason this fn can be called before SavegameLoaded was called?!
-    local allskillslearned = false
-    for i,skill in ipairs(SkillsToLearn[charGUID]) do
-      if i >= currentindex[charGUID] and i<=currentindex[charGUID]+skills_pertime.amount then
-        if Osi.CharacterHasSkill(charGUID,skill)==0 then
-          Ext.Print("AutoLearnSkill_Serp: learn",skill,charGUID)
-          Osi.CharacterAddSkill(charGUID,skill)
-        end
-      elseif i>currentindex[charGUID]+skills_pertime.amount then
-        currentindex[charGUID] = i
-        break
-      end
-      if i>=#SkillsToLearn[charGUID] then
-        allskillslearned = true
-      end
+  local queue = SkillsToLearn[charGUID]
+  local first = currentindex[charGUID]
+  if not queue or not first then
+    return
+  end
+
+  local last = math.min(first + skills_pertime.amount - 1,#queue)
+  for i=first,last do
+    local skill = queue[i]
+    if Osi.CharacterHasSkill(charGUID,skill)==0 then
+      Ext.Print("AutoLearnSkill_Serp: learn",skill,charGUID)
+      Osi.CharacterAddSkill(charGUID,skill)
     end
-    if not allskillslearned then
-      Osi.ProcObjectTimer(charGUID, "LearnNextXSkills", skills_pertime.intervall)
-    else
-      Ext.Print("AutoLearnSkill_Serp: Done learning all skills for ",charGUID)
-    end
+  end
+  if last < #queue then
+    currentindex[charGUID] = last + 1
+    Osi.ProcObjectTimer(charGUID,learnTimer,skills_pertime.intervall)
+  else
+    SkillsToLearn[charGUID] = nil
+    currentindex[charGUID] = nil
   end
 end
 Ext.Osiris.RegisterListener("ProcObjectTimerFinished", 2, "after", function(charGUID, event)
-	if event == "LearnNextXSkills" then
+	if event == learnTimer then
 		LearnNextXSkills(charGUID)
 	end
 end)
@@ -173,13 +174,14 @@ local function LearnAllFittingSkills(charGUID)
   charGUID = UnifycharGuid(charGUID)
   -- Ext.Print("AutoLearnSkill_Serp: LearnAllFittingSkills for",charGUID,#CacheSkillsAutoLearn)
   if Osi.CharacterIsDead(charGUID)==0 then
+    Osi.ProcObjectTimerCancel(charGUID,learnTimer)
     SkillsToLearn[charGUID] = {}
     currentindex[charGUID] = 1
     if #CacheSkillsAutoLearn then
       local charlevel = Osi.CharacterGetLevel(charGUID)
-      local ModVars = Ext.Vars.GetModVariables(ModuleUUID)
+      local unlearned = Ext.Vars.GetModVariables(ModuleUUID).UnlearnedSkills or {}
       for skill,reqs in pairs(CacheSkillsAutoLearn) do
-        if not table_contains_value(ModVars.UnlearnedSkills[charGUID],skill) and charlevel >= reqs.minlevel then
+        if not table_contains_value(unlearned[charGUID] or {},skill) and charlevel >= reqs.minlevel then
           local canlearn = Osi.CharacterHasSkill(charGUID,skill)==0
           local AlwaysAutoLearn = AutoLearnSettings_Serp.IgnoreAllRequirements or table_contains_value(AutoLearnSettings_Serp.AlwaysAutoLearn.Skills,skill)
           if canlearn and not AlwaysAutoLearn then
@@ -282,21 +284,19 @@ RegisterProtectedOsirisListener("SavegameLoaded", 4, "after", function(major, mi
     
     
     for i,skill in pairs(Ext.Stats.GetStats("SkillData")) do
-      AllowAutoLearn = AutoLearnSettings_Serp.AllowAllSkills or table_contains_value(AutoLearnSettings_Serp.AllowAutoLearn.Skills,skill) or table_contains_value(AutoLearnSettings_Serp.AlwaysAutoLearn.Skills,skill)
+      local AllowAutoLearn = AutoLearnSettings_Serp.AllowAllSkills or table_contains_value(AutoLearnSettings_Serp.AllowAutoLearn.Skills,skill) or table_contains_value(AutoLearnSettings_Serp.AlwaysAutoLearn.Skills,skill)
       if not table_contains_value(AutoLearnSettings_Serp.NoAutoLearn.Skills,skill) then
         local skillbooks = GetSkillbooksForSkill(skill)
         if #skillbooks>0 or AllowAutoLearn then
           local skillstat = Ext.Stats.GetRaw(skill)
           if skillstat then
-            ModID = skillstat.ModId
+            local ModID = skillstat.ModId
             -- print("AutoLearnSkill_Serp: Skill",skill,"is from ModID (uuid):",ModID)
             if not table_contains_value(AutoLearnSettings_Serp.NoAutoLearn.ModUUIDs,ModID) then
               local reqsourcepoints = skillstat["Magic Cost"]
               local reqabilitiesmem = skillstat.MemorizationRequirements
-              if #skillbooks>1 then
-                Ext.Print("AutoLearnSkill_Serp: The skill",skill,"has more than 1 skillbook, code might not work well (using requirements of random one)",_D(skillbooks))
-              end
-              for _,skillbook in ipairs(skillbooks) do -- if there are multiple books teaching the skill... we should in theory just the lowest requirements... but I doubt it makes sense to have multiple skillbooks with different requierements
+              -- Keep the first eligible book as the requirement and price source.
+              for _,skillbook in ipairs(skillbooks) do
                 local skillbookstat = Ext.Stats.GetRaw(skillbook)
                 if skillbookstat then
                   local UseAPCost = skillbookstat.UseAPCost -- ignore books with higher APCost (all should have 0, but if a mod does not want autolearn, they can set it higher)
@@ -305,9 +305,8 @@ RegisterProtectedOsirisListener("SavegameLoaded", 4, "after", function(major, mi
                       -- Ext.Print(skillbook,skill,CacheSkillBookIsInTreasure[skillbook],CacheSkillBookIsInTreasure[skillbookstat.ObjectCategory],CacheCraftableSkillbooks[skillbook])
                     -- end
                     local minlevel = skillbookstat.MinLevel -- should be 5, not 4, fits better with the scaling: 1,5,9,13,16 .. but we wont adjust this here, maybe in another mod, then directly to the skillbook stats
-                    local category = skillbookstat.ObjectCategory -- SkillbookAirStarter relevant for TreasureTable
                     minlevel = minlevel==0 and skillbookstat["Act part"] or minlevel -- Act part is most of the time identical to MinLevel, but its 5 while MinLevel is 4, and I think 5 fits better. And sometimes MinLevel does not exist (0)
-                    minlevel = tonumber(minlevel)
+                    minlevel = tonumber(minlevel) or 0
                     local reqabilitiesbook = skillbookstat.Requirements
                     for i,req in ipairs(reqabilitiesbook) do -- several mods list "Level" within the book Requirements, while vanilla never does this..
                       if req.Requirement=="Level" then
@@ -322,6 +321,7 @@ RegisterProtectedOsirisListener("SavegameLoaded", 4, "after", function(major, mi
                       Ext.Stats.Sync(skillbook,false)
                       CacheSkillsAutoLearn[skill] = {minlevel=minlevel,reqabilitiesmem=reqabilitiesmem,reqabilitiesbook=reqabilitiesbook,reqsourcepoints=reqsourcepoints}
                       Ext.Print("AutoLearnSkill_Serp: Allow to auto learn skill:",skill)
+                      break
                     else
                       Ext.Print("AutoLearnSkill_Serp: Not allow auto learn skill, skillbook has no MinLevel:",skill)
                     end
@@ -329,15 +329,11 @@ RegisterProtectedOsirisListener("SavegameLoaded", 4, "after", function(major, mi
                     Ext.Print("AutoLearnSkill_Serp: Not allow auto learn skill, because skillbook is in no TreasureTable (~=Reward) and not craftable. Or has UseAPCost>4 or is marked as Unique:",skill,skillbook,UseAPCost,skillbookstat.Unique)
                   end
                   
-                elseif AllowAutoLearn then
-                  CacheSkillsAutoLearn[skill] = {minlevel=0,reqabilitiesmem=reqabilitiesmem,reqabilitiesbook={},reqsourcepoints=reqsourcepoints}
-                  Ext.Print("AutoLearnSkill_Serp: Allow to auto learn skill:",skill)
                 else
                   Ext.Print("AutoLearnSkill_Serp: Not allow auto learn skill, it has no skillbookstat:",skill)
                 end
-                break -- only the first found skillbook is used for requirements
               end
-              if #skillbooks==0 and AllowAutoLearn then
+              if not CacheSkillsAutoLearn[skill] and AllowAutoLearn then
                 CacheSkillsAutoLearn[skill] = {minlevel=0,reqabilitiesmem=reqabilitiesmem,reqabilitiesbook={},reqsourcepoints=reqsourcepoints}
                 Ext.Print("AutoLearnSkill_Serp: Allow to auto learn skill:",skill)
               end

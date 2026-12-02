@@ -1,0 +1,2 @@
+1.0.0.1:
+- Use a separate Script Extender Lua namespace so Skill Collection and AutoLearnSkills can load together.

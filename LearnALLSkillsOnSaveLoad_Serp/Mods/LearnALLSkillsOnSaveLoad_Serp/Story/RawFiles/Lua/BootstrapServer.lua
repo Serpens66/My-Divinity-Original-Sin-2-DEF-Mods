@@ -1,33 +1,31 @@
 -- Learning too many skills at the time lags or might crash the game. So doing a fixed amount per Tick instead
 
 local skillamount_pertick = 50
+local learnTimer = "LearnALLSkillsOnSaveLoad_Serp_LearnNextXSkills"
 
 
 local SkillsToLearn = {} -- will be filled below
 local currentindex = {}
 
 local function LearnNextXSkills(charGUID)
-  Ext.Print("LearnNextXSkills called for ",charGUID)
-  if #SkillsToLearn>0 then
-    local allskillslearned = false
-    for i,skill in ipairs(SkillsToLearn) do
-      if i >= currentindex[charGUID] and i<=currentindex[charGUID]+skillamount_pertick then
-        if Osi.CharacterHasSkill(charGUID,skill)==0 then
-          Osi.CharacterAddSkill(charGUID,skill)
-        end
-      elseif i>currentindex[charGUID]+skillamount_pertick then
-        currentindex[charGUID] = i
-        break
-      end
-      if i>=#SkillsToLearn then
-        allskillslearned = true
-      end
+  local first = currentindex[charGUID]
+  if not first then
+    return
+  end
+
+  local last = math.min(first + skillamount_pertick - 1,#SkillsToLearn)
+  for i=first,last do
+    local skill = SkillsToLearn[i]
+    if Osi.CharacterHasSkill(charGUID,skill)==0 then
+      Osi.CharacterAddSkill(charGUID,skill)
     end
-    if not allskillslearned then
-      Osi.ProcObjectTimer(charGUID, "LearnNextXSkills", 500)
-    else
-      Ext.Print("Done learning all skills")
-    end
+  end
+  if last < #SkillsToLearn then
+    currentindex[charGUID] = last + 1
+    Osi.ProcObjectTimer(charGUID,learnTimer,500)
+  else
+    currentindex[charGUID] = nil
+    Ext.Print("Done learning all skills")
   end
 end
 
@@ -40,6 +38,7 @@ Ext.Osiris.RegisterListener("SavegameLoaded", 4, "after", function(major, minor,
   local _players = Osi.DB_IsPlayer:Get(nil) -- Will return a list of tuples of all player characters
   for _,tupl in ipairs(_players) do
     local charGUID = tupl[1]
+    Osi.ProcObjectTimerCancel(charGUID,learnTimer)
     currentindex[charGUID] = 1
     LearnNextXSkills(charGUID)
   end
@@ -48,7 +47,7 @@ end)
 
 
 Ext.Osiris.RegisterListener("ProcObjectTimerFinished", 2, "after", function(charGUID, event)
-	if event == "LearnNextXSkills" then
+	if event == learnTimer then
 		LearnNextXSkills(charGUID)
 	end
 end)

@@ -1,0 +1,2 @@
+1.0.0.48:
+- Load Sadha's immortality handler on the server and use the combat participant's UUID to identify Sadha.

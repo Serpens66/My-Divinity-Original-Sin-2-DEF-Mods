@@ -524,8 +524,8 @@ end
 -- (because easier to code and debug, I failed to work with these stupid DB stuff and removing Shout_SuicideBomberExplosion for toy refused to work on IceNormalInfusion)
 
 
--- make sure our script is always loaded, instead of vanilla
-Ext.IO.AddPathOverride("Mods/CMP_SummoningImproved_Kamil/Story/RawFiles/Goals/CMP_SummoningImproved_Statuses.txt", "Mods/SumImpr_Serp/Story/RawFiles/Goals/CMP_SummoningImproved_Statuses_Serp.txt")
+-- PetPower is used with the official Gift Bag disabled. The old Osiris
+-- implementation is kept as a commented reference; Lua handles the infusions.
 
 
 -- Apply the correct infusion also to all non-hardcoded summons possibly added by other mods. Using the INCARNATE_S infusion

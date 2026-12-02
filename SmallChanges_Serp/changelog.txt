@@ -35,3 +35,5 @@
 - add +5 Initiative to Hasted Status and -5 Initiative to Slowed Status.
 - nerf Summoning Harmony spell by halfing the heal and magic armor it provides (again because you have much more summons now), but also add physical armor to it.
 - Add Banish Summon to every character with Summoning >= 1 and banish self to every Summon
+1.0.0.8:
+- Apply the same bonus summon statuses at Summoning levels 9 through 11, including after dropping from level 12.

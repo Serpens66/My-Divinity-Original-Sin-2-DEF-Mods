@@ -8,3 +8,6 @@
 - summoninng the Incarnate on top of blessed/cursed ground will grant the source version of infusion now.
 1.0.0.4:
 - fix a bug introduced with 1.0.0.3: incarnates summoned on surface had always physical attack instead of elemental
+1.0.0.5:
+- Remove an obsolete Osiris path override. Pet Power continues to handle infusions in Lua with the official Gift Bag disabled.
+- Fix a syntax error in the disabled SurfacePath experiment.

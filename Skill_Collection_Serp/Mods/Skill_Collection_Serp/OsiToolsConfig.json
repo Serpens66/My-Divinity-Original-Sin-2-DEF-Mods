@@ -1,6 +1,6 @@
 {
     "RequiredExtensionVersion": 60,
-    "ModTable": "AutoLearnSkill_Serp",
+    "ModTable": "Skill_Collection_Serp",
     "FeatureFlags": [
         "OsirisExtensions",
         "Lua"

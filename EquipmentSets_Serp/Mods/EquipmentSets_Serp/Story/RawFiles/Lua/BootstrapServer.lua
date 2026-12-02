@@ -123,28 +123,36 @@ function ExchangeEquipment(charGUID)
             end
             if do_equip then
               -- NRD_CharacterEquipItem((CHARACTERGUID)_Character, (ITEMGUID)_Item, (STRING)_Slot, (INTEGER)_ConsumeAP, (INTEGER)_CheckRequirements, (INTEGER)_UpdateVitality, (INTEGER)_UseWeaponAnimType) 
-              if slotname=="Weapon" and new_item.Stats.ItemType=="Weapon" and new_item.Stats.IsTwoHanded then -- also unequip object in Shield slot
-                local equipped_shield_guid = Osi.CharacterGetEquippedItem(charGUID,"Shield")
-                if equipped_shield_guid and equipped_shield_guid~=emptyitemGUID then
-                  Osi.CharacterUnequipItem(charGUID,equipped_shield_guid)
-                  Osi.ItemToInventory(equipped_shield_guid,backpack_itemGUID,1,0,0) -- make sure to move into backpack
-                end
-                slots_done["Shield"] = true
-              end
+              local twoHanded = slotname=="Weapon" and new_item.Stats.ItemType=="Weapon" and new_item.Stats.IsTwoHanded
+              local equippedShield = twoHanded and Osi.CharacterGetEquippedItem(charGUID,"Shield")
+              -- The native equip call handles the off hand. Move items only after the new weapon is equipped.
               Osi.NRD_CharacterEquipItem(charGUID, contentGUID, slotname, UseAPCosts, 1, 1, 1)
-              if equipped_item_guid and equipped_item_guid~=emptyitemGUID then
-                Osi.ItemToInventory(equipped_item_guid,backpack_itemGUID,1,0,0) -- make sure to move into backpack
-              end
-              slots_done[slotname] = true
-              done_equips = done_equips + 1
-              if CombatInfo[charGUID] then
-                CombatInfo[charGUID].LastEquipRound = CombatInfo[charGUID].CurrentRound
+              local equippedAfter = Osi.CharacterGetEquippedItem(charGUID,slotname)
+              local equippedItem = equippedAfter and equippedAfter~=emptyitemGUID and Ext.Entity.GetItem(equippedAfter)
+              if equippedItem and equippedItem.MyGuid==contentGUID then
+                if equipped_item_guid and equipped_item_guid~=emptyitemGUID then
+                  Osi.ItemToInventory(equipped_item_guid,backpack_itemGUID,1,0,0)
+                end
+                if twoHanded then
+                  if equippedShield and equippedShield~=emptyitemGUID and equippedShield~=equipped_item_guid
+                    and Osi.CharacterGetEquippedItem(charGUID,"Shield")~=equippedShield then
+                    Osi.ItemToInventory(equippedShield,backpack_itemGUID,1,0,0)
+                  end
+                  slots_done["Shield"] = true
+                end
+                slots_done[slotname] = true
+                done_equips = done_equips + 1
+                if CombatInfo[charGUID] then
+                  CombatInfo[charGUID].LastEquipRound = CombatInfo[charGUID].CurrentRound
+                end
               end
             end
           end
         end
       end
-      Osi.CharacterStatusText(charGUID,"<font color='#40b606'>Equipping done</font>")
+      if done_equips>0 then
+        Osi.CharacterStatusText(charGUID,"<font color='#40b606'>Equipping done</font>")
+      end
     end
   end
 end

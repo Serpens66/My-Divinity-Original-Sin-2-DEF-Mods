@@ -18,7 +18,7 @@ if Unlearn then
     if char and char.SkillManager and char.SkillManager.Skills and char.SkillManager.Skills[skill] then
       local canUnlearn, _ = Unlearn.CanUnlearn(char, skill)
       if canUnlearn then
-        local skillbook_template = SkillbookTemplates.GetForSkill(skill)
+        local skillbook_template = SkillbookTemplates and SkillbookTemplates.GetForSkill(skill)
         local getbook = false
         if skillbook_template and type(skillbook_template)=="table" and skillbook_template[1] then
           getbook = true

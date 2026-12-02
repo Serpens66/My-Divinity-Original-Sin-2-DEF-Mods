@@ -33,7 +33,7 @@ Automatischer Lesedurchlauf über die benachbarten Ordner einschließlich des Re
 
 Die Zählung schließt Git-Interna aus. Einzeldateien an der Wurzel sind in [Quellen und Pfade](QUELLEN.md) aufgeführt. Die Modübersicht erfasst 26 Mod-Quellordner und das separat vorliegende Sadha-PAK. 26 Quellmanifeste, 22 Extender-Konfigurationen und 62 Dependency-Einträge wurden strukturiert ausgelesen. Der externe Index erfasst 124 Manifeste. Bei sechs LSX-Dateien aus offiziellen Zusatzmodulen, die der XML-Parser ablehnte, wurden die Indexfelder direkt im jeweiligen `ModuleInfo`-Block geprüft.
 
-## PAK-Vergleich
+## PAK-Vergleich vor den Korrekturen
 
 Alle **27 Repo-PAKs** wurden mit LSLib v1.20.3 entpackt und anhand relativer Pfade und Dateibytes verglichen. 21 Pakete stimmen datei- und bytegenau mit ihren Quellordnern überein. Für die übrigen PAKs gilt der folgende Vergleich.
 
@@ -61,6 +61,12 @@ Für fünf Pfade wurden `Shared.pak`, `Origins.pak` und alle `Patch*.pak` in der
 | Divine Talents `CMP_Talents.txt` | `Patch8.pak` | `Patch7.pak` weicht ab |
 
 Die vertiefte Modprüfung umfasst zusätzlich Syntax und isolierte Lua-Aufrufe. Konkrete Repros und ihre Grenzen stehen unter [Befunde](MOD-BEFUNDE.md).
+
+## Prüfung der Korrekturen
+
+- **Lua.** 49 Mod-Lua-Dateien im Quellbaum und die geänderten Lua-Dateien aus dem Sadha-PAK wurden mit Lua 5.3 geparst. `ImprovedTooltips_Serp/.../helpers/non/chatgpt_base.lua` besteht aus archiviertem Prompttext mit Lua-Ausschnitten und wird vom Mod nicht geladen. Funktionsprüfungen liefen mit nachgebildeten Spielaufrufen. Fälle und Ergebnisse stehen unter [Befunde und Korrekturen](MOD-BEFUNDE.md).
+- **PAK.** Die zehn betroffenen Pakete wurden aus ihrem vorhandenen Inhalt und den gezielt geänderten Dateien neu gebaut. Nach erneutem Entpacken wurden die Pfade und SHA-256-Werte aller enthaltenen Dateien verglichen. Die Buildnummer jedes korrigierten Moduls wurde um eins erhöht und der jeweilige Changelog mitgepackt. Modul-UUIDs, PAK-Format, Anzahl der Archivteile, Priorität, Flags und die Kompression vorhandener Dateien wurden beibehalten. Bei Sadha wurde das ursprüngliche `AllowMemoryMapping`-Flag explizit über LSLib übernommen. [LSLib-Paketformat](https://github.com/Norbyte/lslib/blob/master/LSLib/LS/PackageFormat.cs)
+- **Spielprüfung.** Offen sind insbesondere die native Zweihand-/Offhand-Behandlung von EquipmentSets, der serverseitige SmallJump-Cast sowie die Story-Overrides in bestehenden Spielständen. Der Durchlauf verwendet die Repo-Pakete und die lokale DE-Installation als Lesequelle.
 
 ## Prüfen bei der nächsten Modänderung
 

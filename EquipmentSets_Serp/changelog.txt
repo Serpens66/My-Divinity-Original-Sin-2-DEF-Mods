@@ -1,2 +1,5 @@
 1.0.0.1
 - Fix cooldown, sometimes it has cooldown in combat, although should not have (I guess remembered from previous combat)
+1.0.0.2:
+- Store displaced gear and start the cooldown only after the new item is equipped.
+- Leave the off-hand item equipped when a two-handed swap fails.

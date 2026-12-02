@@ -405,8 +405,8 @@ end
 -- made Magic Cycle and Soulcatcher also work for NPC if they have this Talent
 
 local giftBagTextFiles = {
-    ["Mods/CMP_DivineTalents_Kamil/Story/RawFiles/Goals/CMP_Talents.txt"] = "Mods/SmallChanges_Serp/Story/RawFiles/Goals/CMP_Talents_override.txt",
-    ["Public/CMP_DivineTalents_Kamil/Stats/Generated/Data/Skill_Projectile.txt"] = "Public/SmallChanges_Serp/Stats/Generated/Data/Skill_Projectile.txt",
+    ["Mods/CMP_DivineTalents_Kamil/Story/RawFiles/Goals/CMP_Talents.txt"] = "Mods/RandomTalentStatusEnemies_Serp/Story/RawFiles/Goals/CMP_Talents_override.txt",
+    ["Public/CMP_DivineTalents_Kamil/Stats/Generated/Data/Skill_Projectile.txt"] = "Public/RandomTalentStatusEnemies_Serp/Stats/Generated/Data/Skill_Projectile.txt",
 }
 
 for file,override in pairs(giftBagTextFiles) do

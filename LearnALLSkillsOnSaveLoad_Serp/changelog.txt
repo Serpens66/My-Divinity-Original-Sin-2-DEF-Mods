@@ -1,0 +1,3 @@
+1.0.0.1:
+- Use a separate timer so this mod and AutoLearnSkills do not advance each other's queues.
+- Limit each batch to 50 skills and ignore stale timer events.

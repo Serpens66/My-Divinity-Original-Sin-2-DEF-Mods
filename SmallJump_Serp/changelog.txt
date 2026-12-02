@@ -7,3 +7,6 @@
 - changed from Polymorph to "Special" and Element None.
 - allow jumping when silenced
 - the skill is no longer added automatically to players hotbar
+1.0.0.4:
+- Respect separate jump settings for player characters, summons and NPCs.
+- Cap the extra range from downhill jumps at 50%.
