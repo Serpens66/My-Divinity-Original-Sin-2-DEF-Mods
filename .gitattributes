@@ -1,2 +1,11 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Use CRLF in the working tree and normalize text to LF in Git.
+* text=auto eol=crlf
+*.txt text
+*.pak -text !eol
+
+# Unix shell scripts need LF for direct execution.
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf
+*.ksh text eol=lf
+*.fish text eol=lf

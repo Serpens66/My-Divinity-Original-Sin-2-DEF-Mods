@@ -15,6 +15,7 @@ Dieses Repository enthält Serps Mods für **Divinity: Original Sin 2 – Defini
 
 ## Arbeitsweise
 
+- Textdateien im Arbeitsverzeichnis mit CRLF speichern und die vorhandene Zeichenkodierung beibehalten. LF verwenden, wenn das Format oder ein ausführendes Werkzeug es technisch erfordert, etwa bei direkt ausführbaren Unix-Shellskripten. Solche Ausnahmen in `.gitattributes` festhalten und begründen. Git speichert normalisierte Textdateien intern mit LF. Binärdateien und PAKs von der Zeilenenden-Konvertierung ausnehmen.
 - Vor einer Änderung den Git-Arbeitsstand prüfen und vorhandene Nutzeränderungen erhalten. Im betroffenen Mod Metadaten, Extender-Konfiguration, Einstiegspunkte sowie Kommentare und Notizen zum Verhalten lesen. Die Modulidentität, UUID und Abhängigkeiten aus meta.lsx entnehmen. Äußere Ordner, Paketname und interner Modulordner können voneinander abweichen.
 - Für Änderungen am Spielverhalten den konkreten Vanilla-Pfad bis zur relevanten Verarbeitung verfolgen. Engine-Verhalten, Vanilla-Daten, Vanilla-Story, Extender-Implementierung, Fremdmod und eigener Patch jeweils mit ihrer Quelle belegen. Lua-Kommentare und dekompilierte Story als Hinweise behandeln und am Zielstand überprüfen.
 - Beim Vergleich Spiel-/Paketstand, Shared/DivinityOrigins und gegebenenfalls offizielle Add-ons, Modversion und Lade-Reihenfolge festhalten. Save-Exporte und unbenannte Entpackstände beim Zitieren als Momentaufnahme kennzeichnen.
