@@ -25,3 +25,7 @@ Dieses Repository enthält Serps Mods für **Divinity: Original Sin 2 – Defini
 - Quellordner bearbeiten. Bei einem Paketauftrag die vorgesehenen Mods-/Public-Teilbäume und weitere Laufzeitdateien erfassen, Modulmetadaten und Paketinhalt prüfen und den Buildstand angeben. Eigene und fremde Assets anhand der Metadaten und Credits zurückverfolgen. Für Veröffentlichungen die Freigabe fremder Beiträge klären.
 - Lokale Referenzordner, Werkzeuginstallationen, Spielprofile und fremde Mods als Lesequellen verwenden. Keine lokalen Profil- oder Save-Inhalte in Git übernehmen. Die spielerorientierte Root-README dient als Modübersicht und Ressourcenliste.
 - Wissen mit Fundstelle und Geltungsbereich in Documentation nachtragen. Statische Daten, beobachteten Code, historische Notizen und Ingame-Ergebnisse als solche kennzeichnen und offene Fragen mit einem konkreten Prüfschritt versehen.
+
+## Lokale gemeinsame Werkzeuge und Richtlinien
+
+Bei Bedarf die allgemeinen Richtlinien, Programmhinweise und bereits vorhandenen Werkzeuge unter [AI Agent Tools](<D:/CDesktopLink/Unterlagen/AI Agent Tools/AGENTS.md>) nutzen. Dieser optionale Hinweis gilt nur bei lokalem Zugriff auf den Ordner; er ist keine Voraussetzung für Cloud-/GitHub-Chats. Die projektspezifischen Vorgaben dieser Datei bleiben bestehen.
