@@ -1,0 +1,17 @@
+{
+  "TitleColor": "#11FF99",
+  "Data": {
+    "Flags": [
+      {
+        "Type": "Global",
+        "Entries": ["AutoLearnSkill_Serp_IgnoreTemporaryAbilityPoints"],
+        "Settings": {
+          "AutoLearnSkill_Serp_IgnoreTemporaryAbilityPoints": {
+            "DisplayName": "Ignore temporary ability points",
+            "Tooltip": "Use only base ability points for automatic learning. Equipment and other bonuses do not count."
+          }
+        }
+      }
+    ]
+  }
+}

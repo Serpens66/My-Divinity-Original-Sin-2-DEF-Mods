@@ -16,6 +16,7 @@ AutoLearnSettings_Serp = {
     Skills = {},
   },
   IgnoreAllRequirements = false, -- make every character learn all allowed skills, regardless of level/requirements
+  IgnoreTemporaryAbilityPoints = false, -- only use base ability scores for auto-learning
   AllowAllSkills = false, -- do not filter out Unique/Quest/Enemy Skills ? 
 }
 
@@ -171,6 +172,18 @@ Ext.Osiris.RegisterListener("ProcObjectTimerFinished", 2, "after", function(char
 end)
 
 
+local temporaryPointsFlag = "AutoLearnSkill_Serp_IgnoreTemporaryAbilityPoints"
+
+local function IgnoreTemporaryAbilityPoints()
+  local manager = Mods and Mods.LeaderLib and Mods.LeaderLib.SettingsManager
+  local settings = manager and manager.GetMod(ModuleUUID, false, true)
+  local fallback = AutoLearnSettings_Serp.IgnoreTemporaryAbilityPoints == true
+  if settings then
+    return settings.Global:GetFlag(temporaryPointsFlag, fallback)
+  end
+  return fallback
+end
+
 -- checks charlevel vs skillbooklevel, ability requirements and sourcepoint requirements
 local function LearnAllFittingSkills(charGUID)
   charGUID = UnifycharGuid(charGUID)
@@ -181,6 +194,10 @@ local function LearnAllFittingSkills(charGUID)
     currentindex[charGUID] = 1
     if #CacheSkillsAutoLearn then
       local charlevel = Osi.CharacterGetLevel(charGUID)
+      local getAbility = Osi.CharacterGetAbility
+      if IgnoreTemporaryAbilityPoints() then
+        getAbility = Osi.CharacterGetBaseAbility
+      end
       local unlearned = Ext.Vars.GetModVariables(ModuleUUID).UnlearnedSkills or {}
       for skill,reqs in pairs(CacheSkillsAutoLearn) do
         if not table_contains_value(unlearned[charGUID] or {},skill) and charlevel >= reqs.minlevel then
@@ -195,7 +212,7 @@ local function LearnAllFittingSkills(charGUID)
                 end
               elseif reqabilitiesbook.Requirement=="Level" then -- do nothing, already done by putting this to minlevel
               else
-                local abilitylevel = Osi.CharacterGetAbility(charGUID,reqabilitiesbook.Requirement)
+                local abilitylevel = getAbility(charGUID,reqabilitiesbook.Requirement)
                 if not abilitylevel or abilitylevel < tonumber(reqabilitiesbook.Param) then
                   canlearn = false
                 elseif not abilitylevel then
@@ -206,7 +223,7 @@ local function LearnAllFittingSkills(charGUID)
           end
           if canlearn and not AlwaysAutoLearn then
             for i,reqabilitiesmem in ipairs(reqs.reqabilitiesmem) do
-              if Osi.CharacterGetAbility(charGUID,reqabilitiesmem.Requirement) < reqabilitiesmem.Param then
+              if getAbility(charGUID,reqabilitiesmem.Requirement) < reqabilitiesmem.Param then
                 canlearn = false
               end
             end
@@ -230,6 +247,19 @@ local function LearnAllFittingSkills(charGUID)
   end
 end
 
+
+Ext.Events.SessionLoaded:Subscribe(function()
+  local leaderLib = Mods and Mods.LeaderLib
+  if leaderLib then
+    leaderLib.Events.ModSettingsSynced:Subscribe(function()
+      if Ext.Server.GetGameState() == "Running" and next(CacheSkillsAutoLearn) then
+        for _, charGUID in ipairs(GetAllPlayerChars()) do
+          LearnAllFittingSkills(charGUID)
+        end
+      end
+    end, {MatchArgs = {UUID = ModuleUUID}})
+  end
+end)
 
 RegisterProtectedOsirisListener("SavegameLoaded", 4, "after", function(major, minor, patch, build)
   

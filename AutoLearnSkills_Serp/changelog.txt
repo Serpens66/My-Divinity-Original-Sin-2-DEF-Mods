@@ -16,3 +16,7 @@
 - Record an Epip unlearn only after the character loses the skill.
 1.0.0.6:
 - Recheck Epip's unlearn list before each batch so a queued skill stays unlearned.
+1.0.0.7:
+- Set "IgnoreTemporaryAbilityPoints": true in AutoLearnSkill_Serp_Settings.json before starting the game to count only base ability points for auto-learning. Defaults to false.
+1.0.0.8:
+- Added an "Ignore temporary ability points" checkbox to LeaderLib Mod Settings. Defaults to off and takes priority over the JSON setting when available.
